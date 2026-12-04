@@ -12,11 +12,11 @@ export enum MemberStatus {
 	BLOCK = 'BLOCK',
 	DELETE = 'DELETE',
 }
-registerEnumType(MemberStatus, { name: 'MemberType' });
+registerEnumType(MemberStatus, { name: 'MemberStatus' });
 
 export enum MemberAuthType {
 	PHONE = 'PHONE',
 	EMAIL = 'EMAIL',
 	TELEGRAM = 'TELEGRAM',
 }
-registerEnumType(MemberAuthType, { name: 'MemberType' });
+registerEnumType(MemberAuthType, { name: 'MemberAuthType' });
