@@ -19,7 +19,7 @@ import { T } from './libs/types/common';
 			autoSchemaFile: true,
 			formatError: (error: T) => {
 				const GraphQLFormattedError = {
-					conde: error?.extensions.code,
+					code: error?.extensions.code,
 					message:
 						error?.extensions?.exeption?.response?.message || error?.extensions?.response?.message || error?.message,
 				};
