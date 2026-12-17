@@ -54,7 +54,7 @@ export class PropertyService {
 			const viewInput = { memberId: memberId, viewRefId: propertyId, viewGroup: ViewGroup.PROPERTY };
 			const newView = await this.viewService.recordView(viewInput);
 			if (newView) {
-				await this.propertyStatusEditor({ _id: propertyId, targetKey: 'propertyViews', modifier: 1 });
+				await this.propertyStatsEditor({ _id: propertyId, targetKey: 'propertyViews', modifier: 1 });
 				targetProperty.propertyViews++;
 			}
 
@@ -254,7 +254,7 @@ export class PropertyService {
 		return result;
 	}
 
-	public async propertyStatusEditor(input: StatisticModifier): Promise<Property> {
+	public async propertyStatsEditor(input: StatisticModifier): Promise<Property> {
 		const { _id, targetKey, modifier } = input;
 		return await this.propertyModel
 			.findByIdAndUpdate(
