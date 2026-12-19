@@ -125,6 +125,7 @@ export class PropertyService {
 	}
 
 	private shapeMatchQuery(match: T, input: PropertiesInquiry): void {
+		// "shapeMatchQuery" input da kirib kelgan narsalarni olib match ni boyitib beryapti
 		const {
 			memberId,
 			locationList,
