@@ -66,28 +66,6 @@ export class BoardArticleService {
 		return targetBoardArticle;
 	}
 
-	public async updateBoardArticle(memberId: ObjectId, input: BoardArticleUpdate): Promise<BoardArticle> {
-		const { _id, articleStatus } = input;
-
-		const result = await this.boardArticleModel
-			.findOneAndUpdate({ _id: _id, memberId: memberId, articleStatus: BoardArticleStatus.ACTIVE }, input, {
-				new: true,
-			})
-			.exec();
-
-		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
-
-		if (articleStatus === BoardArticleStatus.DELETE) {
-			await this.memberService.memberStatsEditor({
-				_id: memberId,
-				targetKey: 'memberArticles',
-				modifier: -1,
-			});
-		}
-
-		return result;
-	}
-
 	public async getBoardArticles(memberId: ObjectId, input: BoardArticlesInquiry): Promise<BoardArticles> {
 		const { articleCategory, text } = input.search;
 		const match: T = { articleStatus: BoardArticleStatus.ACTIVE };
