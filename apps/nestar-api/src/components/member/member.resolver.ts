@@ -21,20 +21,26 @@ export class MemberResolver {
 	constructor(private readonly memberService: MemberService) {}
 
 	@Mutation(() => Member)
-	public async signup(@Args('input') input: MemberInput): Promise<Member> {
+	public async signup(
+		@Args('input') input: MemberInput, //
+	): Promise<Member> {
 		console.log('Mutation: signup');
 		return await this.memberService.signup(input);
 	}
 
 	@Mutation(() => Member)
-	public async login(@Args('input') input: LoginInput): Promise<Member> {
+	public async login(
+		@Args('input') input: LoginInput, //
+	): Promise<Member> {
 		console.log('Mutation: login!');
 		return await this.memberService.login(input);
 	}
 
 	@UseGuards(AuthGuard)
 	@Query(() => String)
-	public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
+	public async checkAuth(
+		@AuthMember('memberNick') memberNick: string, //
+	): Promise<string> {
 		console.log('Query: checkAuth!');
 		console.log('memberNick:', memberNick);
 		return `Hi ${memberNick}`;
@@ -43,7 +49,9 @@ export class MemberResolver {
 	@Roles(MemberType.USER, MemberType.AGENT)
 	@UseGuards(RolesGuard)
 	@Query(() => String)
-	public async checkAuthRoles(@AuthMember() authMember: Member): Promise<string> {
+	public async checkAuthRoles(
+		@AuthMember() authMember: Member, //
+	): Promise<string> {
 		console.log('Query: checkAuthRoles!');
 		return `Hi ${authMember.memberNick}, you are ${authMember.memberType} (memberId: ${authMember._id})`;
 	}
@@ -52,7 +60,7 @@ export class MemberResolver {
 	@Mutation(() => Member)
 	public async updateMember(
 		@Args('input') input: MemberUpdate,
-		@AuthMember('_id') memberId: ObjectId,
+		@AuthMember('_id') memberId: ObjectId, //
 	): Promise<Member> {
 		console.log('Mutation: updateMember!');
 		delete input._id;
@@ -61,7 +69,10 @@ export class MemberResolver {
 
 	@UseGuards(WithoutGuard)
 	@Query(() => Member)
-	public async getMember(@Args('memberId') input: string, @AuthMember('_id') memberId: ObjectId): Promise<Member> {
+	public async getMember(
+		@Args('memberId') input: string,
+		@AuthMember('_id') memberId: ObjectId, //
+	): Promise<Member> {
 		console.log('Query: getMember!');
 		const targetId = shapeIntoMongoObjectId(input);
 		return await this.memberService.getMember(memberId, targetId);
@@ -69,7 +80,10 @@ export class MemberResolver {
 
 	@UseGuards(WithoutGuard)
 	@Query(() => Members)
-	public async getAgents(@Args('input') input: AgentsInquiry, @AuthMember('_id') memberId: ObjectId): Promise<Members> {
+	public async getAgents(
+		@Args('input') input: AgentsInquiry,
+		@AuthMember('_id') memberId: ObjectId, //
+	): Promise<Members> {
 		console.log('Query, getAgents');
 		return await this.memberService.getAgents(memberId, input);
 	}
@@ -90,7 +104,9 @@ export class MemberResolver {
 	@Roles(MemberType.ADMIN)
 	@UseGuards(RolesGuard)
 	@Query(() => Members)
-	public async getAllMembersByAdmin(@Args('input') input: MembersInquiry): Promise<Members> {
+	public async getAllMembersByAdmin(
+		@Args('input') input: MembersInquiry, //
+	): Promise<Members> {
 		console.log('Query, getAllMembersByAdmin');
 		return await this.memberService.getAllMembersByAdmin(input);
 	}
@@ -98,7 +114,9 @@ export class MemberResolver {
 	@Roles(MemberType.ADMIN)
 	@UseGuards(RolesGuard)
 	@Mutation(() => Member)
-	public async updateMemberByAdmin(@Args('input') input: MemberUpdate): Promise<Member> {
+	public async updateMemberByAdmin(
+		@Args('input') input: MemberUpdate, //
+	): Promise<Member> {
 		console.log('Mutation: updateMemberByAdmin!');
 		return await this.memberService.updateMemberByAdmin(input);
 	}
@@ -143,30 +161,35 @@ export class MemberResolver {
 		console.log('Mutation: imagesUploader');
 
 		const uploadedImages = [];
-		const promisedList = files.map(async (img: Promise<FileUpload>, index: number): Promise<Promise<void>> => {
-			try {
-				const { filename, mimetype, encoding, createReadStream } = await img;
+		const promisedList = files.map(
+			async (
+				img: Promise<FileUpload>,
+				index: number, //
+			): Promise<Promise<void>> => {
+				try {
+					const { filename, mimetype, encoding, createReadStream } = await img;
 
-				const validMime = validMimeTypes.includes(mimetype);
-				if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
+					const validMime = validMimeTypes.includes(mimetype);
+					if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
 
-				const imageName = getSerialForImage(filename);
-				const url = `uploads/${target}/${imageName}`;
-				const stream = createReadStream();
+					const imageName = getSerialForImage(filename);
+					const url = `uploads/${target}/${imageName}`;
+					const stream = createReadStream();
 
-				const result = await new Promise((resolve, reject) => {
-					stream
-						.pipe(createWriteStream(url))
-						.on('finish', () => resolve(true))
-						.on('error', () => reject(false));
-				});
-				if (!result) throw new Error(Message.UPLOAD_FAILED);
+					const result = await new Promise((resolve, reject) => {
+						stream
+							.pipe(createWriteStream(url))
+							.on('finish', () => resolve(true))
+							.on('error', () => reject(false));
+					});
+					if (!result) throw new Error(Message.UPLOAD_FAILED);
 
-				uploadedImages[index] = url;
-			} catch (err) {
-				console.log('Error, file missing!');
-			}
-		});
+					uploadedImages[index] = url;
+				} catch (err) {
+					console.log('Error, file missing!');
+				}
+			},
+		);
 
 		await Promise.all(promisedList);
 		return uploadedImages;
